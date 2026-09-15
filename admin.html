@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin | EDVisa Consultant</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .admin-hidden { display: none !important; }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .table-wrap { overflow-x: auto; background: white; border-radius: 8px; border: 1px solid var(--dusty); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--dusty); }
+    th { background: var(--pearl); font-weight: 600; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; background: var(--pearl); }
+    .badge-live { background: var(--slate); color: #fff; font-weight: 700; letter-spacing: 0.04em; }
+    .login-card { max-width: 400px; width: 100%; }
+    .pw-field { position: relative; }
+    .pw-field .toggle-pw {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: none; cursor: pointer; font-size: 0.8rem; color: var(--muted);
+    }
+    .upload-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+    .upload-thumb { position: relative; width: 100px; height: 76px; border-radius: 6px; overflow: hidden; border: 1px solid var(--dusty); }
+    .upload-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-thumb .remove-img {
+      position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--slate); color: #fff; border: none; cursor: pointer; font-size: 0.95rem; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="admin-login-wrap">
+    <div class="form-card login-card">
+      <div class="text-center mb-3">
+        <img src="assets/edvisa-logo-brand.jpg" alt="EDVisa" style="height:82px;width:82px;object-fit:cover;border-radius:50%;margin:0 auto 0.75rem" />
+        <h2 style="font-size:1.25rem">Admin Login</h2>
+        <p style="font-size:0.85rem;color:var(--muted)">Authorised admins only</p>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" type="email" id="login-email" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="contact@edvisa.in" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="pw-field">
+            <input class="form-control" type="password" id="login-password" required autocomplete="off" />
+            <button type="button" class="toggle-pw" id="toggle-login-pw">View</button>
+          </div>
+        </div>
+        <p id="login-error" role="alert" aria-live="polite" style="color:var(--slate);font-size:0.85rem;display:none;margin-bottom:0.75rem"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="login-submit">Sign In</button>
+        <p class="text-center" style="font-size:0.8rem;margin-top:0.75rem">
+          <a href="#" id="forgot-password-link">Forgot password?</a>
+        </p>
+        <p id="forgot-password-msg" role="status" aria-live="polite" style="font-size:0.8rem;display:none;margin-top:0.5rem"></p>
+      </form>
+      <p class="text-center mt-2" style="font-size:0.8rem"><a href="index.html">← Back to website</a></p>
+    </div>
+  </div>
+
+  <div id="dashboard-view" class="admin-hidden">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div style="margin-bottom:1.5rem">
+          <img src="assets/edvisa-logo-brand.jpg" alt="" style="height:58px;width:58px;object-fit:cover;border-radius:50%;background:#fff" />
+          <p style="font-size:0.8rem;opacity:0.7;margin-top:0.35rem">Admin Panel</p>
+        </div>
+        <nav>
+          <a href="#" data-tab="dash" class="active">Dashboard</a>
+          <a href="#" data-tab="reviews">Review</a>
+          <a href="#" data-tab="hiring">Post Hiring</a>
+          <a href="#" data-tab="account" id="nav-account">Change Password</a>
+          <a href="#" id="logout-btn" style="margin-top:1rem;opacity:0.7">Logout</a>
+        </nav>
+        <p style="font-size:0.7rem;opacity:0.5;margin-top:2rem" id="session-user"></p>
+        <p style="font-size:0.7rem;opacity:0.5;margin-top:0.25rem" id="session-role"></p>
+      </aside>
+      <main class="admin-main">
+        <div class="admin-panel active" id="panel-dash">
+          <h2 class="mb-2">Dashboard</h2>
+          <p style="color:var(--muted);margin-bottom:1.5rem">Manage reviews and overseas job posts.</p>
+          <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);max-width:420px">
+            <div class="stat-item" style="background:white;padding:1.25rem;border-radius:8px;border:1px solid var(--dusty)"><h3 id="stat-reviews">—</h3><p>Reviews</p></div>
+            <div class="stat-item" style="background:white;padding:1.25rem;border-radius:8px;border:1px solid var(--dusty)"><h3 id="stat-jobs">—</h3><p>Job posts</p></div>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="panel-reviews">
+          <h2 class="mb-2">Reviews</h2>
+          <div class="form-card mb-3" style="max-width:560px" id="admin-review-form-wrap">
+            <h3 style="font-size:1.05rem;margin-bottom:1rem" id="review-form-title">Add review (on behalf of client)</h3>
+            <form id="admin-review-form">
+              <input type="hidden" name="edit_index" id="review-edit-index" value="" />
+              <div class="form-group">
+                <label>Client name <span class="req">*</span></label>
+                <input class="form-control" name="name" required placeholder="e.g. Rahul Sharma" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Services used <span class="req">*</span></label>
+                  <select class="form-control" name="services" required>
+                    <option value="">Select…</option>
+                    <option>Study Visa</option>
+                    <option>Work Opportunity</option>
+                    <option>Overseas Careers</option>
+                    <option>Business Visa</option>
+                    <option>Tourist Visa</option>
+                    <option>Consultation</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Destination</label>
+                  <input class="form-control" name="destination" placeholder="e.g. Canada" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Rating <span class="req">*</span></label>
+                <select class="form-control" name="rating" required>
+                  <option value="">Select…</option>
+                  <option value="10">★★★★★ 10 — Outstanding</option>
+                  <option value="9">★★★★★ 9 — Exceptional</option>
+                  <option value="8">★★★★☆ 8 — Excellent</option>
+                  <option value="7">★★★★☆ 7 — Very Good</option>
+                  <option value="6">★★★☆☆ 6 — Good</option>
+                  <option value="5">★★★☆☆ 5 — Satisfactory</option>
+                  <option value="4">★★☆☆☆ 4 — Fair</option>
+                  <option value="3">★★☆☆☆ 3 — Needs Improvement</option>
+                  <option value="2">★☆☆☆☆ 2 — Below Expectations</option>
+                  <option value="1">★☆☆☆☆ 1 — Disappointing</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Review text <span class="req">*</span></label>
+                <textarea class="form-control" name="review" rows="3" required placeholder="e.g. Clear guidance and professional support throughout…"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Client image (optional)</label>
+                <input type="file" id="admin-review-image" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" />
+                <div class="upload-row" id="admin-review-preview"></div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                <button type="submit" class="btn btn-primary" id="review-submit-btn">Publish Review</button>
+                <button type="button" class="btn btn-outline" id="review-cancel-edit" style="display:none">Cancel edit</button>
+              </div>
+            </form>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Service</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admin-reviews-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="panel-hiring">
+          <h2 class="mb-2">Post Hiring</h2>
+          <div class="form-card mb-3" style="max-width:600px">
+            <h3 style="font-size:1.05rem;margin-bottom:1rem" id="job-form-title">Create hiring post</h3>
+            <form id="job-form">
+              <input type="hidden" name="edit_index" id="job-edit-index" value="" />
+              <div class="form-group">
+                <label>Country Name <span class="req">*</span></label>
+                <input class="form-control" name="country" required placeholder="e.g. Azerbaijan" />
+              </div>
+              <div class="form-group">
+                <label>Job Title <span class="req">*</span></label>
+                <input class="form-control" name="title" required placeholder="e.g. Factory Production Associate" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>City</label>
+                  <input class="form-control" name="city" placeholder="e.g. Baku" />
+                </div>
+                <div class="form-group">
+                  <label>Type</label>
+                  <input class="form-control" name="type" placeholder="e.g. Full Time, Work Permit, Part Time" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Expected Salary</label>
+                  <input class="form-control" name="salary" placeholder="e.g. Competitive / as per offer" />
+                </div>
+                <div class="form-group">
+                  <label>Interview Required</label>
+                  <select class="form-control" name="interview">
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Requirements <span class="req">*</span></label>
+                <textarea class="form-control" name="requirements" rows="2" required placeholder="e.g. Valid passport, relevant experience preferred"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Description <span class="req">*</span></label>
+                <textarea class="form-control" name="description" rows="3" required placeholder="e.g. Production floor roles for candidates meeting destination requirements…"></textarea>
+              </div>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" name="live" id="job-live" checked /> Mark as <strong>Live</strong> (currently hiring)
+                </label>
+              </div>
+              <div class="form-group">
+                <label>Images</label>
+                <input type="file" id="job-images" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" multiple />
+                <p style="font-size:0.8rem;color:var(--muted)">Add one or more images. Use trash to remove before saving.</p>
+                <div class="upload-row" id="job-images-preview"></div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                <button type="submit" class="btn btn-primary" id="job-submit-btn">Save Hiring Post</button>
+                <button type="button" class="btn btn-outline" id="job-clear-btn">Clear</button>
+                <button type="button" class="btn btn-outline" id="job-cancel-edit" style="display:none">Cancel edit</button>
+              </div>
+            </form>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Country</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admin-jobs-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-panel" id="panel-account">
+          <h2 class="mb-2">Change Password</h2>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem" id="pw-restricted-msg">Only the Admin account can change passwords for the accounts below.</p>
+          <div class="form-card" style="max-width:440px" id="password-section">
+            <form id="password-form">
+              <div class="form-group">
+                <label>Account</label>
+                <select class="form-control" id="pw-account" required>
+                  <option value="contact@edvisa.in">contact@edvisa.in (Admin)</option>
+                  <option value="edvisachd@gmail.com">edvisachd@gmail.com</option>
+                  <option value="edvisaconsultantpvtltd@gmail.com">edvisaconsultantpvtltd@gmail.com</option>
+                  <option value="consult@edvisa.in">consult@edvisa.in</option>
+                </select>
+              </div>
+              <div class="form-group" id="current-password-group">
+                <label>Current Password</label>
+                <div class="pw-field">
+                  <input class="form-control" type="password" id="cur-pw" autocomplete="off" />
+                  <button type="button" class="toggle-pw" data-toggle="cur-pw">View</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <div class="pw-field">
+                  <input class="form-control" type="password" id="new-pw" autocomplete="new-password" />
+                  <button type="button" class="toggle-pw" data-toggle="new-pw">View</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Verify Password</label>
+                <div class="pw-field">
+                  <input class="form-control" type="password" id="confirm-pw" autocomplete="new-password" />
+                  <button type="button" class="toggle-pw" data-toggle="confirm-pw">View</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+              <p id="pw-msg" style="font-size:0.85rem;margin-top:0.75rem"></p>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

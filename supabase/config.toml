@@ -1,0 +1,13 @@
+# Deploy from this folder:
+#   supabase functions deploy sana --no-verify-jwt
+#   supabase functions deploy admin-password
+# (admin-password MUST verify JWT — do not use --no-verify-jwt)
+
+[functions.sana]
+verify_jwt = false
+
+[functions.admin-password]
+verify_jwt = true
+
+[functions.bright-worker]
+verify_jwt = true
